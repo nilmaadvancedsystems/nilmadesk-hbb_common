@@ -78,7 +78,7 @@ lazy_static::lazy_static! {
     pub static ref OVERWRITE_DISPLAY_SETTINGS: RwLock<HashMap<String, String>> = Default::default();
     pub static ref DEFAULT_LOCAL_SETTINGS: RwLock<HashMap<String, String>> = Default::default();
     pub static ref OVERWRITE_LOCAL_SETTINGS: RwLock<HashMap<String, String>> = Default::default();
-    pub static ref HARD_SETTINGS: RwLock<HashMap<String, String>> = Default::default();
+    pub static ref HARD_SETTINGS: RwLock<HashMap<String, String>> = RwLock::new(nilmadesk_hard_settings());
     pub static ref BUILTIN_SETTINGS: RwLock<HashMap<String, String>> = Default::default();
 }
 
@@ -116,6 +116,18 @@ const CHARS: &[char] = &[
 // NilmaDesk: o servidor do escritório (robo-nilma, Google Cloud)
 pub const RENDEZVOUS_SERVERS: &[&str] = &["35.211.5.208"];
 pub const RS_PUB_KEY: &str = "4Vz0LVb1nVHlv6SgeNWA4bzytu6XofBH1rYBz0LqMu4=";
+
+// NilmaDesk: dois programas do mesmo código. Na compilação, NILMADESK_CONN_TYPE=incoming faz o do cliente (só recebe)
+// e NILMADESK_CONN_TYPE=outgoing faz o do escritório (só conecta); sem a variável, faz os dois.
+fn nilmadesk_hard_settings() -> HashMap<String, String> {
+    let mut m = HashMap::new();
+    if let Some(t) = option_env!("NILMADESK_CONN_TYPE") {
+        if t == "incoming" || t == "outgoing" {
+            m.insert("conn-type".to_owned(), t.to_owned());
+        }
+    }
+    m
+}
 
 pub const RENDEZVOUS_PORT: i32 = 21116;
 pub const RELAY_PORT: i32 = 21117;
