@@ -121,6 +121,8 @@ pub const RS_PUB_KEY: &str = "4Vz0LVb1nVHlv6SgeNWA4bzytu6XofBH1rYBz0LqMu4=";
 // e NILMADESK_CONN_TYPE=outgoing faz o do escritório (só conecta); sem a variável, faz os dois.
 fn nilmadesk_hard_settings() -> HashMap<String, String> {
     let mut m = HashMap::new();
+    // sem a conta do RustDesk (login, contatos, grupos): no escritório o login é o do nads
+    m.insert("disable-account".to_owned(), "Y".to_owned());
     if let Some(t) = option_env!("NILMADESK_CONN_TYPE") {
         if t == "incoming" || t == "outgoing" {
             m.insert("conn-type".to_owned(), t.to_owned());
